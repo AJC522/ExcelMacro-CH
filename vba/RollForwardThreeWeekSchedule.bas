@@ -196,9 +196,10 @@ Private Sub UpdateOptionalWeekHeader(ByVal headerRangeName As String, _
     Dim headerRange As Range
     Set headerRange = GetNamedRange(headerRangeName)
     If headerRange Is Nothing Then Exit Sub
-    If Not headerRange.Parent Is ThisWorkbook.Worksheets(SCHEDULE_SHEET_NAME) Then _
+    If Not headerRange.Parent Is ThisWorkbook.Worksheets(SCHEDULE_SHEET_NAME) Then
         Err.Raise vbObjectError + 1035, "UpdateOptionalWeekHeader", _
             "'" & headerRangeName & "' must be on the Schedule worksheet."
+    End If
     headerRange.Value2 = "Week of " & Format(firstDate, "mm/dd/yy") & " - " & _
         Format(firstDate + DAYS_SHOWN_PER_WEEK - 1, "mm/dd/yy")
 End Sub
@@ -207,38 +208,44 @@ Private Sub ValidateWeeklyContentRanges(ByVal scheduleSheet As Worksheet, _
     ByVal week1 As Range, ByVal week2 As Range, ByVal week3 As Range, _
     ByVal blankWeek As Range)
     If week1.Areas.Count > 1 Or week2.Areas.Count > 1 Or _
-        week3.Areas.Count > 1 Or blankWeek.Areas.Count > 1 Then _
+        week3.Areas.Count > 1 Or blankWeek.Areas.Count > 1 Then
         Err.Raise vbObjectError + 1020, "ValidateWeeklyContentRanges", _
             "Each weekly content range must be contiguous."
+    End If
     If Not week1.Parent Is scheduleSheet Or Not week2.Parent Is scheduleSheet Or _
-        Not week3.Parent Is scheduleSheet Or Not blankWeek.Parent Is scheduleSheet Then _
+        Not week3.Parent Is scheduleSheet Or Not blankWeek.Parent Is scheduleSheet Then
         Err.Raise vbObjectError + 1021, "ValidateWeeklyContentRanges", _
             "All weekly content ranges must be on the Schedule worksheet."
+    End If
     If week1.Rows.Count <> week2.Rows.Count Or _
         week1.Columns.Count <> week2.Columns.Count Or _
         week1.Rows.Count <> week3.Rows.Count Or _
         week1.Columns.Count <> week3.Columns.Count Or _
         week1.Rows.Count <> blankWeek.Rows.Count Or _
-        week1.Columns.Count <> blankWeek.Columns.Count Then _
+        week1.Columns.Count <> blankWeek.Columns.Count Then
         Err.Raise vbObjectError + 1022, "ValidateWeeklyContentRanges", _
             "All weekly content ranges must have identical dimensions."
+    End If
 End Sub
 
 Private Sub ValidateDateRange(ByVal scheduleSheet As Worksheet, _
     ByVal dateRange As Range, ByVal rangeName As String)
-    If dateRange.Areas.Count > 1 Or Not dateRange.Parent Is scheduleSheet Then _
+    If dateRange.Areas.Count > 1 Or Not dateRange.Parent Is scheduleSheet Then
         Err.Raise vbObjectError + 1030, "ValidateDateRange", _
             "'" & rangeName & "' must be contiguous and on the Schedule worksheet."
-    If dateRange.Cells.CountLarge <> DAYS_SHOWN_PER_WEEK Then _
+    End If
+    If dateRange.Cells.CountLarge <> DAYS_SHOWN_PER_WEEK Then
         Err.Raise vbObjectError + 1031, "ValidateDateRange", _
             "'" & rangeName & "' must contain exactly " & DAYS_SHOWN_PER_WEEK & " cells."
+    End If
 End Sub
 
 Private Sub ValidateSingleCell(ByVal scheduleSheet As Worksheet, _
     ByVal target As Range, ByVal rangeName As String)
-    If target.Cells.CountLarge <> 1 Or Not target.Parent Is scheduleSheet Then _
+    If target.Cells.CountLarge <> 1 Or Not target.Parent Is scheduleSheet Then
         Err.Raise vbObjectError + 1032, "ValidateSingleCell", _
             "'" & rangeName & "' must be one cell on the Schedule worksheet."
+    End If
 End Sub
 
 Private Sub ValidateTaskTable(ByVal scheduleSheet As Worksheet)
@@ -252,9 +259,10 @@ Private Sub ValidateTaskTable(ByVal scheduleSheet As Worksheet)
     Set commentsColumn = taskTable.ListColumns(COMMENTS_COLUMN_NAME)
     If taskTable.DataBodyRange Is Nothing Then Exit Sub
     For Each commentsCell In commentsColumn.DataBodyRange
-        If commentsCell.HasFormula Or IsError(commentsCell.Value) Then _
+        If commentsCell.HasFormula Or IsError(commentsCell.Value) Then
             Err.Raise vbObjectError + 1005, "ValidateTaskTable", _
                 "Comments cells must contain manually editable values, not formulas or errors."
+        End If
     Next commentsCell
     Exit Sub
 InvalidTable:
@@ -272,9 +280,10 @@ Private Sub ValidateCommentsAreExcluded(ByVal scheduleSheet As Worksheet, _
     If RangesIntersect(week1, commentsRange) Or _
         RangesIntersect(week2, commentsRange) Or _
         RangesIntersect(week3, commentsRange) Or _
-        RangesIntersect(blankWeek, commentsRange) Then _
+        RangesIntersect(blankWeek, commentsRange) Then
         Err.Raise vbObjectError + 1040, "ValidateCommentsAreExcluded", _
             "The Comments column must be excluded from every weekly content range."
+    End If
 End Sub
 
 Private Function RangesIntersect(ByVal firstRange As Range, _
@@ -285,9 +294,10 @@ End Function
 
 Private Function RequireNamedRange(ByVal rangeName As String) As Range
     Set RequireNamedRange = GetNamedRange(rangeName)
-    If RequireNamedRange Is Nothing Then _
+    If RequireNamedRange Is Nothing Then
         Err.Raise vbObjectError + 1050, "RequireNamedRange", _
             "The required named range '" & rangeName & "' could not be found."
+    End If
 End Function
 
 Private Function GetNamedRange(ByVal rangeName As String) As Range

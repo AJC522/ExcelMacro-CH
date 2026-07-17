@@ -116,6 +116,14 @@ macro when Excel asks which one to assign.
 
 ## If something goes wrong
 
+- **Compile error: “Expected: end of statement”:** This usually means the
+  contents of the `.bas` file were pasted into the code window instead of
+  imported. The first line, `Attribute VB_Name = "RollForwardThreeWeekSchedule"`,
+  is module metadata that Excel understands during **File > Import File**, but
+  it is not valid when pasted into the Visual Basic Editor. Remove the pasted
+  module, then import the `.bas` file by following [Step 2](#2-import-the-macro).
+  If importing is not possible and you must paste the code, start with
+  `Option Explicit` on line 2 and do not paste the `Attribute VB_Name` line.
 - **Excel blocks the macro:** Reopen the workbook and choose **Enable Content**
   or **Enable Macros** only if you trust this file. Your organization may
   require help from its IT team.
