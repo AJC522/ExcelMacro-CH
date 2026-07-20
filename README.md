@@ -1,11 +1,34 @@
 # Excel schedule roll-forward macro
 
-This Excel macro moves a three-week schedule forward by one week. It also:
+This Excel macro rolls a fixed three-week schedule forward by one week. It is
+configured for this worksheet layout:
 
-- adds a completion note to finished tasks;
-- moves Week 2 into Week 1 and Week 3 into Week 2;
-- creates a blank Week 3; and
-- updates the dates shown on the schedule.
+| Schedule item | Cells or columns |
+| --- | --- |
+| Activity Description | Column A |
+| Sub or Self Perform | Column B |
+| Day-of-week letters | Row 8 |
+| Week 1 dates / activity entries | `C9:I9` / `C10:I29` |
+| Week 2 dates / activity entries | `J9:P9` / `J10:P29` |
+| Week 3 dates / activity entries | `Q9:W9` / `Q10:W29` |
+| Materials | Column X |
+| QC/Safety | Column Y |
+| Comments | Column Z |
+
+When run, the macro:
+
+- records each `X` in Week 1 as a dated completion note in the activity's
+  Comments cell;
+- copies Week 2 into Week 1 and Week 3 into Week 2;
+- clears manually entered values from Week 3 while retaining its formulas and
+  formatting;
+- advances the dates in row 9 by one week; and
+- leaves columns A, B, X, Y, and Z unchanged, apart from adding completion
+  notes to column Z.
+
+Completion matching is case-insensitive, so either `X` or `x` is accepted. A
+completion note is not added again if that date is already recorded for the
+activity.
 
 > **Important:** Make a backup copy of your workbook before you begin. Excel's
 > **Undo** command cannot reverse the macro.
@@ -15,28 +38,12 @@ This Excel macro moves a three-week schedule forward by one week. It also:
 You will need:
 
 - the desktop version of Excel (the macro does not run in Excel for the web);
-- a workbook saved as an **Excel Macro-Enabled Workbook (`.xlsm`)**; and
+- a workbook saved as an **Excel Macro-Enabled Workbook (`.xlsm`)**;
+- a worksheet named `Schedule`; and
 - the file [`vba/RollForwardThreeWeekSchedule.bas`](vba/RollForwardThreeWeekSchedule.bas)
   downloaded to your computer.
 
-The initial setup is done only once for each workbook. If someone has already
-set up the macro in your workbook, skip to [Run the macro](#run-the-macro).
-
-## One-time setup
-
-### 1. Check the worksheet and task table
-
-Open the workbook and confirm the following items. Spelling, capitalization,
-and spaces must match exactly.
-
-- The schedule worksheet is named `Schedule`.
-- The task table is named `TasksTable`.
-- The table has columns named `Task`, `Remaining Items`, and `Comments`.
-
-To check a table's name, click anywhere inside the table, open the **Table
-Design** tab, and look at the **Table Name** box.
-
-### 2. Import the macro
+## Import the macro
 
 1. Open the workbook in desktop Excel.
 2. Open the Visual Basic Editor:
@@ -47,54 +54,13 @@ Design** tab, and look at the **Table Name** box.
 4. Select `RollForwardThreeWeekSchedule.bas`, then choose **Open**.
 5. Choose **Debug > Compile VBAProject**. If no message appears, the check was
    successful.
-6. Close the Visual Basic Editor and save the workbook. Confirm that the file
-   type is **Excel Macro-Enabled Workbook (`.xlsm`)**.
-
-### 3. Name the schedule areas
-
-The macro uses named areas so it knows which cells to move and which cells hold
-dates. Create each name in the table below.
-
-An easy way to name cells is:
-
-1. On the `Schedule` sheet, select the cell or block of cells.
-2. Click the **Name Box** to the left of the formula bar (it normally shows a
-   cell address such as `A1`).
-3. Type the name exactly as shown below, then press **Enter**.
-
-| Name | Cells to select |
-| --- | --- |
-| `Week1_Content` | The information that should be copied for Week 1 |
-| `Week2_Content` | The same-sized area for Week 2 |
-| `Week3_Content` | The same-sized area for Week 3 |
-| `BlankWeek_Content` | A blank template with the same rows and columns as each week |
-| `Week1_Dates` | The seven date cells for Week 1 |
-| `Week2_Dates` | The seven date cells for Week 2 |
-| `Week3_Dates` | The seven date cells for Week 3 |
-| `Schedule_Start_Date` | The single cell containing the first date of Week 1 |
-
-Follow these rules when selecting the cells:
-
-- All named cells must be on the `Schedule` sheet.
-- The four `Content` areas must be solid rectangular blocks with exactly the
-  same number of rows and columns.
-- Each `Dates` area must contain exactly seven cells in the order the dates
-  should be filled.
-- Do **not** include date cells or the `Comments` column in any `Content` area.
-- `Schedule_Start_Date` must be one cell containing a real Excel date.
-- Cells in the `Comments` column must be ordinary editable cells, not formulas
-  or errors.
-
-#### Optional week headings
-
-If the schedule displays headings such as “Week of 07/20/26 - 07/26/26,” name
-those heading cells `Week1_Header`, `Week2_Header`, and `Week3_Header`. The macro
-will update them automatically. These names are optional.
+6. Close the Visual Basic Editor and save the workbook as an `.xlsm` file.
 
 ## Run the macro
 
-1. Save and close any other work you do not want to risk losing.
-2. In the `Remaining Items` column, enter `0` for each completed task.
+1. Verify that cell `C9` contains a real Excel date and that all dates across
+   `C9:W9` are correct.
+2. Place an `X` in the appropriate day cell for each completed activity.
 3. Open Excel's **Macro** window:
    - **Windows:** press **Alt+F8**.
    - **Mac:** choose **Tools > Macro > Macros**.
@@ -103,40 +69,21 @@ will update them automatically. These names are optional.
    schedule or **No** to leave it unchanged.
 6. Wait for the “Schedule Updated” message, then save the workbook.
 
-For each completed task, the macro adds a dated “completed” note to the
-`Comments` column without deleting existing comments. It will not add the same
-completion note twice.
-
 ### Optional: add a button
 
 For easier day-to-day use, add a button to the `Schedule` sheet and assign the
-`RollForwardThreeWeekSchedule` macro to it. The exact button steps differ by
-Excel version; look for **Button** under the **Developer** tab, then choose the
-macro when Excel asks which one to assign.
+`RollForwardThreeWeekSchedule` macro to it.
 
 ## If something goes wrong
 
-- **Compile error: “Expected: end of statement”:** This usually means the
-  contents of the `.bas` file were pasted into the code window instead of
-  imported. The first line, `Attribute VB_Name = "RollForwardThreeWeekSchedule"`,
-  is module metadata that Excel understands during **File > Import File**, but
-  it is not valid when pasted into the Visual Basic Editor. Remove the pasted
-  module, then import the `.bas` file by following [Step 2](#2-import-the-macro).
-  If importing is not possible and you must paste the code, start with
-  `Option Explicit` on line 2 and do not paste the `Attribute VB_Name` line.
+- **Compile error: “Expected: end of statement”:** Import the `.bas` file rather
+  than pasting it. If you must paste it, omit the first `Attribute VB_Name` line.
 - **Excel blocks the macro:** Reopen the workbook and choose **Enable Content**
-  or **Enable Macros** only if you trust this file. Your organization may
-  require help from its IT team.
-- **A name cannot be found:** Check the names under **Formulas > Name Manager**.
-  Correct any spelling differences and make sure each name points to the
-  `Schedule` sheet.
-- **A content-area error appears:** Make sure all four `Content` areas are
-  single rectangles of identical size and do not include the `Comments` column.
-- **A date-area error appears:** Make sure each `Dates` area contains exactly
-  seven cells and `Schedule_Start_Date` contains a valid date.
-- **A table or column error appears:** Check that the table and column names
-  exactly match the names in [Step 1](#1-check-the-worksheet-and-task-table).
+  only if you trust the file. Your organization may require help from IT.
+- **The start-date error appears:** Make sure `C9` contains a real Excel date.
+- **A Comments-cell error appears:** Comments in `Z10:Z29` must be editable
+  values, not formulas or Excel errors.
 
-If an error occurs after the update has started, close the workbook **without
+If an error occurs after the update begins, close the workbook **without
 saving** and restore your backup. Some changes may already have been made, and
 Excel cannot automatically roll them back.
